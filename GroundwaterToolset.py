@@ -58,7 +58,7 @@ def scatter(Dataset,Regression=False):
     ax.set_xlabel("Rain [mm]")
     ax.set_ylabel("Change in groundwater level [mm]")
 
-    plt.show()
+    fig.savefig("Scatter Plot versus Rainfall")
 def plot(Dataset):
     
     fig,ax =plt.subplots()
@@ -67,7 +67,7 @@ def plot(Dataset):
     # Set tick frequency for the x-axis
     fig.autofmt_xdate()
 
-    plt.show()
+    fig.savefig("Time Series GW Change")
 def MannKendall(Dataset,Significance = 0.05):
     trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["measurement"],period=400)
     print("Trend: ",trend,"  Significance: ",p)

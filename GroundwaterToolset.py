@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Nov 27 14:32:44 2026
+
+@author: sbrog
+"""
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.stats import linregress
+from datetime import datetime
+import pymannkendall as mk
+
+
+
+
+def read(location,city,delay=0):
+    rain = pd.read_csv(city,header=17)
+    rain["YYYYMMDD"] =  pd.to_datetime(rain["YYYYMMDD"].astype(str),format = "%Y%m%d").dt.strftime('%Y-%m-%d') 
+    Dataset = pd.read_csv(location,sep=';')
+    Dataset.columns =["date","measurement"]
+    Dataset["delta"]= Dataset["measurement"].diff(periods=1-delay)
+    start_date = Dataset['date'][0]
+    end_date = Dataset['date'].iloc[-1]
+
+
+    mask = (rain['YYYYMMDD'] >= start_date) & (rain['YYYYMMDD'] <= end_date)
+    merge = rain.loc[mask]
+
+    #Dataframe Formatting and cleanup
+    merge = merge.drop(merge.columns[3:],axis=1)
+    merge = merge.drop("STN",axis=1)
+    merge.columns = ["date", "RD"]
+
+    #Merging groundwater data and rain data by matching date
+    result = pd.merge(merge,Dataset, on="date", how="inner")
+    result = result.fillna(0)
+    print(result.head())
+    return result
+
+def scatter(Dataset,Regression=False):
+    fig,ax = plt.subplots()
+    ax.scatter(Dataset["RD"].astype(float), Dataset["delta"]*1000)
+
+    if Regression:
+        b, a,r,pval,stderr = linregress(Dataset["RD"].astype(float), Dataset["delta"]*1000)
+        print(a,b)
+        # Create sequence of 100 numbers from 0 to 100
+        xseq = np.arange(0,500,1)
+    
+        # Plot regression line
+        ax.plot(xseq, a + b * xseq, color="k", lw=2.5)
+        
+        print("regression coefficient:",r**2, "  P-value:",pval)
+        #print("regression coefficient rural:",r2**2, "  P-value rural :",pval2)
+        
+    ax.set_xlabel("Rain [mm]")
+    ax.set_ylabel("Change in groundwater level [mm]")
+
+    plt.show()
+def plot(Dataset):
+    
+    fig,ax =plt.subplots()
+    ax.plot(pd.to_datetime(Dataset["date"]),Dataset["measurement"])
+   
+    # Set tick frequency for the x-axis
+    fig.autofmt_xdate()
+
+    plt.show()
+def MannKendall(Dataset,Significance = 0.05):
+    trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["measurement"],period=400)
+    print("Trend: ",trend,"  Significance: ",p)

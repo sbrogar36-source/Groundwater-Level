@@ -1,6 +1,4 @@
-# Groundwater-Level
-meow meow
-#hello my name is Sonja
+Groundwater-Level End Project Codespace.
 
 Setup:
 
@@ -14,3 +12,11 @@ numpy
 pandas
 matplotlib
 pymannkendall
+
+Use:
+1.Always pull first and make sure you use the most up to date version
+2.Follow instructions in Legend.csv to add data
+3.Save Datasets in correct folders/create an appropriate folder
+4.Always save figures on folders and give appropriate names and axis titles
+5.When making functions label appropriately and add comments for later reuse
+6.Save and commit all changes, use an appropriate commit message, sync the repository.

@@ -59,10 +59,10 @@ def scatter(Dataset,Regression=False):
     ax.set_ylabel("Change in groundwater level [mm]")
 
     fig.savefig("Figures/Scatter Plot versus Rainfall.png")
-def plot(Dataset):
+def plot(Dataset,y_name):
     
     fig,ax =plt.subplots()
-    ax.plot(pd.to_datetime(Dataset["date"]),Dataset["measurement"])
+    ax.plot(pd.to_datetime(Dataset["date"]),Dataset[y_name])
    
     # Set tick frequency for the x-axis
     fig.autofmt_xdate()
@@ -77,9 +77,9 @@ def Filter(cityORsurface = True,code="delft",Index_DF="Legend.csv"):
 
     df = pd.read_csv("Legend.csv",header=2)
     if cityORsurface:
-        filtered_df = df[df["city"]== code]
+        filtered_df = df[df["city"]== code].reset_index(drop=True)
     elif not cityORsurface:
-        filtered_df = df[df["surface"]== code]
+        filtered_df = df[df["surface"]== code].reset_index(drop=True)
 
     return filtered_df
 

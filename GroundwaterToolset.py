@@ -75,7 +75,7 @@ def MannKendall(Dataset,Significance = 0.05):
 
 def Filter(cityORsurface = True,code="delft",Index_DF="Legend.csv"):
 
-    df = pd.read_csv("Legend.csv",header=4)
+    df = pd.read_csv("Legend.csv",header=2)
     if cityORsurface:
         filtered_df = df[df["city"]== code]
     elif not cityORsurface:

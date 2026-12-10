@@ -58,7 +58,7 @@ def scatter(Dataset,Regression=False):
     ax.set_xlabel("Rain [mm]")
     ax.set_ylabel("Change in groundwater level [mm]")
 
-    fig.savefig("Scatter Plot versus Rainfall")
+    fig.savefig("Figures/Scatter Plot versus Rainfall.png")
 def plot(Dataset):
     
     fig,ax =plt.subplots()
@@ -67,7 +67,33 @@ def plot(Dataset):
     # Set tick frequency for the x-axis
     fig.autofmt_xdate()
 
-    fig.savefig("Time Series GW Change")
+    fig.savefig("Figures/Time Series GW Change.png")
+
 def MannKendall(Dataset,Significance = 0.05):
     trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["measurement"],period=400)
-    print("Trend: ",trend,"  Significance: ",p)
+    return trend,p,slope
+
+def Filter(cityORsurface = True,code="delft",Index_DF="Legend.csv"):
+
+    df = pd.read_csv("Legend.csv",header=4)
+    if cityORsurface:
+        filtered_df = df[df["city"]== code]
+    elif not cityORsurface:
+        filtered_df = df[df["surface"]== code]
+
+    return filtered_df
+
+def MultipleAnalysis(Filtered_DF):#runs pymankendall for a subset of the Legend Dataframe
+    result = pd.DataFrame(columns=["Filename","City","Trend","P-value","slope"])
+
+    for i in range(0,Filtered_DF.shape[0]):
+        
+        name = Filtered_DF.loc[i,"name"]
+        location = Filtered_DF.loc[i,"city"]
+        df=read(name,location)
+        trend,p,slope =MannKendall(df)
+        result = result.append(pd.DataFrame([name,location,trend,p,slope]))
+
+    return result
+        
+

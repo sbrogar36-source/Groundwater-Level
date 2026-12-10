@@ -2,3 +2,5 @@ THIS IS A LEGEND FOR THE IMPORTED DATASETS. WHEN ADDING NEW GROUNDWATER DATASETS
 CITY AND SURFACE TYPE (PERM/IMPERM) FOR TRACEABILITY AND ANALYSIS LATER. (Gouda Leeuwarden Apeldoorn)
 
 "name","city","surface"
+"B51G2465001_meetreeks.csv","Eindhoven","Perm"
+"B51G2481001_meetreeks.csv","Eindhoven","Perm"

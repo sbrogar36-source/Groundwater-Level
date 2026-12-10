@@ -3,7 +3,7 @@ import pandas as pd
 import GroundwaterToolset as gt
 import numpy as np
 
-city = "Eindhoven"
+city = "Leeuwarden"
 DataList = gt.Filter(code=city)
 
 result = pd.read_csv(DataList["name"][0],sep=";",decimal=",")

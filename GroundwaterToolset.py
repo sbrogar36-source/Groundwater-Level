@@ -39,6 +39,30 @@ def read(location,city,delay=0):
     print(result.head())
     return result
 
+def compile(city,separator):
+
+    DataList = Filter(code=city)
+
+    series_list = []
+    for index in range(0,DataList.shape[0]):
+
+        right =  pd.read_csv(DataList["name"][index],sep=";",decimal=",")
+        right.columns = ["date",f"measurement{index}"]
+        right["date"] = pd.to_datetime(right["date"])
+        #This part was thanks to AI otherwise my computer was overwhelmed
+        s = pd.to_numeric(right[f"measurement{index}"], errors="coerce").astype("float32")
+        s.index = right["date"]
+        s.name = f"measurement{index}"
+        s = s[~s.index.duplicated(keep="last")]
+        series_list.append(s)
+
+    result = pd.concat(series_list, axis=1, join="outer")
+    result["mean"] = result.mean(axis=1)
+    print(result.head())
+    print(result.index)
+    result.to_csv(f"{city}/{city}SummaryTable.csv",sep=";")
+    return(result)
+
 def scatter(Dataset,Regression=False):
     fig,ax = plt.subplots()
     ax.scatter(Dataset["RD"].astype(float), Dataset["delta"]*1000)
@@ -59,7 +83,8 @@ def scatter(Dataset,Regression=False):
     ax.set_ylabel("Change in groundwater level [mm]")
 
     fig.savefig("Figures/Scatter Plot versus Rainfall.png")
-def plot(Dataset,y_name):
+
+def plot(Dataset,y_name,label):
     
     fig,ax =plt.subplots()
     ax.plot(pd.to_datetime(Dataset["date"]),Dataset[y_name])
@@ -67,7 +92,7 @@ def plot(Dataset,y_name):
     # Set tick frequency for the x-axis
     fig.autofmt_xdate()
 
-    fig.savefig("Figures/Time Series GW Change.png")
+    fig.savefig(f"Figures/{label}TimeSeriesGWChange.png")
 
 def MannKendall(Dataset,Significance = 0.05):
     trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["measurement"],period=400)

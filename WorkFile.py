@@ -7,8 +7,12 @@ Created on Fri Nov 27 15:06:56 2026
 import GroundwaterToolset as gt
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
-plt.close('all')
+AmsterdamData = pd.read_csv("Amsterdam/AmsterdamSummaryTable.csv",sep=';',decimal=".")
+gt.plot(AmsterdamData,"mean","Amsterdam")
+
+"""
 
 
 RD_Delft = 'Datasets/neerslaggeg_DELFT_449.txt'
@@ -20,6 +24,7 @@ Dataframe = gt.read(GWU01,RD_Delft)
 n = Dataframe["measurement"].to_numpy()
 gt.plot(Dataframe)
 gt.MannKendall(Dataframe)
+"""
 
 
 

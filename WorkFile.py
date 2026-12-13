@@ -9,8 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-AmsterdamData = pd.read_csv("Amsterdam/AmsterdamSummaryTable.csv",sep=';',decimal=".")
-gt.plot(AmsterdamData,"mean","Amsterdam")
+LeeuwardenData = pd.read_csv("Leeuwarden/LeeuwardenSummaryTable.csv",sep=',',decimal=".")
+gt.plot(LeeuwardenData,"mean","Leeuwarden")
 
 """
 

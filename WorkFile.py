@@ -9,9 +9,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-word = gt.compile("Leeuwarden")
-gt.plot(word,"mean","Leeuwarden")
-print(word.index)
+Eindhoven = pd.read_csv("Eindhoven/EindhovenSummaryTable.csv",sep=';')
+
+
 """
 
 LeeuwardenData = pd.read_csv("Eindhoven/EindhovenSummaryTable.csv",sep=',',decimal=".")

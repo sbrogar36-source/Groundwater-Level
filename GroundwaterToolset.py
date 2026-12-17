@@ -15,12 +15,15 @@ import pymannkendall as mk
 
 
 
-def read(location,city,delay=0):
-    rain = pd.read_csv(city,header=17)
+def read(groundwaterdataset,raindataset,delay=0):
+    rain = pd.read_csv(raindataset,header=17)
     rain["YYYYMMDD"] =  pd.to_datetime(rain["YYYYMMDD"].astype(str),format = "%Y%m%d").dt.strftime('%Y-%m-%d') 
-    Dataset = pd.read_csv(location,sep=';')
-    Dataset.columns =["date","measurement"]
-    Dataset["delta"]= Dataset["measurement"].diff(periods=1-delay)
+    Dataset = pd.read_csv(groundwaterdataset,sep=';',index_col=0) 
+    Dataset = Dataset[["mean"]].reset_index()
+    Dataset["date"] = pd.to_datetime(Dataset["date"], errors="coerce")  
+    Dataset = Dataset.dropna(subset=["date"]).reset_index(drop=True)   
+    Dataset["date"] = Dataset["date"].dt.strftime('%Y-%m-%d')           
+    Dataset["delta"]= Dataset["mean"].diff(periods=1-delay)
     start_date = Dataset['date'][0]
     end_date = Dataset['date'].iloc[-1]
 
@@ -58,8 +61,7 @@ def compile(city):
 
     result = pd.concat(series_list, axis=1, join="outer")
     result["mean"] = result.mean(axis=1)
-
-    result.to_csv(f"{city}/{city}SummaryTable.csv",sep=";",index=False)
+    result.to_csv(f"{city}/{city}SummaryTable.csv",sep=";",index_label="date")
     return(result)
 
 def scatter(Dataset,Regression=False):
@@ -121,3 +123,4 @@ def MultipleAnalysis(Filtered_DF):#runs pymankendall for a subset of the Legend 
     return result
         
 
+read('Eindhoven/EindhovenSummaryTable.csv','Eindhoven/raindata/neerslaggeg_EINDHOVEN_902.txt')

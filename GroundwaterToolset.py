@@ -94,7 +94,7 @@ def plot(Dataset,y_name,label):
     fig.savefig(f"Figures/{label}TimeSeriesGWChange.png")
 
 def MannKendall(Dataset,Significance = 0.05):
-    trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["measurement"],period=400)
+    trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["mean"],period=400)
     return trend,p,slope
 
 def Filter(cityORsurface = True,code="delft",Index_DF="Legend.csv"):

@@ -39,7 +39,7 @@ def read(location,city,delay=0):
     print(result.head())
     return result
 
-def compile(city,separator):
+def compile(city):
 
     DataList = Filter(code=city)
 
@@ -58,8 +58,7 @@ def compile(city,separator):
 
     result = pd.concat(series_list, axis=1, join="outer")
     result["mean"] = result.mean(axis=1)
-    print(result.head())
-    print(result.index)
+
     result.to_csv(f"{city}/{city}SummaryTable.csv",sep=";",index=False)
     return(result)
 
@@ -87,7 +86,7 @@ def scatter(Dataset,Regression=False):
 def plot(Dataset,y_name,label):
     
     fig,ax =plt.subplots()
-    ax.plot(pd.to_datetime(Dataset["date"].astype(str)),Dataset[y_name])
+    ax.plot(Dataset.index,Dataset[y_name])
    
     # Set tick frequency for the x-axis
     fig.autofmt_xdate()

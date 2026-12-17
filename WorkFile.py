@@ -9,10 +9,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+Eindhoven = gt.compile("Eindhoven")
+gt.plot(Eindhoven,"mean","Eindhoven")
+
+"""
+
 LeeuwardenData = pd.read_csv("Eindhoven/EindhovenSummaryTable.csv",sep=',',decimal=".")
 gt.plot(LeeuwardenData,"mean","Eindhoven")
 
-"""
 
 
 RD_Delft = 'Datasets/neerslaggeg_DELFT_449.txt'

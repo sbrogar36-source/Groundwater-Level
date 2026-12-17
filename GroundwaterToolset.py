@@ -38,7 +38,7 @@ def read(groundwaterdataset,raindataset,delay=0):
 
     #Merging groundwater data and rain data by matching date
     result = pd.merge(merge,Dataset, on="date", how="inner")
-    result = result.fillna(0)
+    result = result.dropna(subset=["RD","mean","delta"])
     print(result.head())
     return result
 
@@ -64,12 +64,12 @@ def compile(city):
     result.to_csv(f"{city}/{city}SummaryTable.csv",sep=";",index_label="date")
     return(result)
 
-def scatter(Dataset,Regression=False):
+def scatter(City,Dataset,Regression=False):
     fig,ax = plt.subplots()
-    ax.scatter(Dataset["RD"].astype(float), Dataset["delta"]*1000)
+    ax.scatter(Dataset["RD"].astype(float) / 10, Dataset["delta"]*1000)
 
     if Regression:
-        b, a,r,pval,stderr = linregress(Dataset["RD"].astype(float), Dataset["delta"]*1000)
+        b, a,r,pval,stderr = linregress(Dataset["RD"].astype(float)/10, Dataset["delta"]*1000)
         print(a,b)
         # Create sequence of 100 numbers from 0 to 100
         xseq = np.arange(0,500,1)
@@ -83,7 +83,7 @@ def scatter(Dataset,Regression=False):
     ax.set_xlabel("Rain [mm]")
     ax.set_ylabel("Change in groundwater level [mm]")
 
-    fig.savefig("Figures/Scatter Plot versus Rainfall.png")
+    fig.savefig("Figures/Scatter Plot ", City, " versus Rainfall.png")
 
 def plot(Dataset,y_name,label):
     

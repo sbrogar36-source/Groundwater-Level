@@ -9,7 +9,36 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-Eindhoven = pd.read_csv("Eindhoven/EindhovenSummaryTable.csv",sep=';')
+Eindhoven = "Eindhoven/EindhovenSummaryTable.csv"
+Amsterdam = "Amsterdam/AmsterdamSummaryTable.csv"
+Leeuwarden = "Leeuwarden/LeeuwardenSummaryTable.csv"
+EindhovenRain = "Eindhoven/raindata/neerslaggeg_EINDHOVEN_902.txt"
+AmsterdamRain = "Amsterdam/Raindata amsterdam/neerslaggeg_AMSTERDAM_441.txt"
+LeeuwardenRain = "Leeuwarden/Raindata/neerslaggeg_LEEUWARDEN_041.txt"
+
+Recompile =False
+
+
+Tags = ["Eindhoven","Amsterdam","Leeuwarden"]
+Cities = [Eindhoven,Amsterdam,Leeuwarden]
+Rain = [EindhovenRain,AmsterdamRain,LeeuwardenRain]
+MannKendallResult = pd.DataFrame(columns=["City","Trend","P-Value","Slope"])
+
+if Recompile:
+    for i in Tags:gt.compile(i)
+
+for i in range(0,len(Cities)):
+
+    Combined = gt.read(Cities[i],Rain[i])
+    print(Combined.head())
+    #trend,p,slope= gt.MannKendall(Combined)
+    #MannKendallResult = MannKendallResult.append(pd.DataFrame([Tags[i],trend,p,slope]))
+    gt.scatter(Tags[i],Combined,Regression=True)
+
+MannKendallResult.to_csv("MannKendallResultTable.csv",sep=";")
+
+
+
 
 
 """

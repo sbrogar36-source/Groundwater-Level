@@ -18,6 +18,7 @@ import pymannkendall as mk
 def read(groundwaterdataset,raindataset,delay=0):
     rain = pd.read_csv(raindataset,header=17)
     rain["YYYYMMDD"] =  pd.to_datetime(rain["YYYYMMDD"].astype(str),format = "%Y%m%d").dt.strftime('%Y-%m-%d') 
+    print(rain.head())
     Dataset = pd.read_csv(groundwaterdataset,sep=';',index_col=0) 
     Dataset = Dataset[["mean"]].reset_index()
     Dataset["date"] = pd.to_datetime(Dataset["date"], errors="coerce")  
@@ -39,7 +40,6 @@ def read(groundwaterdataset,raindataset,delay=0):
     #Merging groundwater data and rain data by matching date
     result = pd.merge(merge,Dataset, on="date", how="inner")
     result = result.dropna(subset=["RD","mean","delta"])
-    print(result.head())
     return result
 
 def compile(city):
@@ -72,7 +72,7 @@ def scatter(City,Dataset,Regression=False):
         b, a,r,pval,stderr = linregress(Dataset["RD"].astype(float)/10, Dataset["delta"]*1000)
         print(a,b)
         # Create sequence of 100 numbers from 0 to 100
-        xseq = np.arange(0,500,1)
+        xseq = np.arange(0,50,1)
     
         # Plot regression line
         ax.plot(xseq, a + b * xseq, color="k", lw=2.5)
@@ -83,7 +83,7 @@ def scatter(City,Dataset,Regression=False):
     ax.set_xlabel("Rain [mm]")
     ax.set_ylabel("Change in groundwater level [mm]")
 
-    fig.savefig("Figures/Scatter Plot ", City, " versus Rainfall.png")
+    fig.savefig(f"Figures/{City}ScatterPlotRainfall.png")
 
 def plot(Dataset,y_name,label):
     
@@ -96,7 +96,9 @@ def plot(Dataset,y_name,label):
     fig.savefig(f"Figures/{label}TimeSeriesGWChange.png")
 
 def MannKendall(Dataset,Significance = 0.05):
-    trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(Dataset["mean"],period=400)
+    array = Dataset["mean"].interpolate(method="linear").bfill().ffill().to_numpy()
+    print(array)
+    trend, h, p, z, Tau, s, var_s, slope, intercept= mk.seasonal_test(array,period=365)
     return trend,p,slope
 
 def Filter(cityORsurface = True,code="delft",Index_DF="Legend.csv"):

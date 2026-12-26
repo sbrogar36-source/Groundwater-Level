@@ -11,6 +11,7 @@ import numpy as np
 from scipy.stats import linregress
 from datetime import datetime
 import pymannkendall as mk
+from scipy.ndimage import gaussian_filter
 
 
 
@@ -21,7 +22,7 @@ def read(groundwaterdataset,raindataset,label,delay=0):
     rain["YYYYMMDD"] =  pd.to_datetime(rain["YYYYMMDD"].astype(str),format = "%Y%m%d").dt.strftime('%Y-%m-%d') 
 
     Dataset = pd.read_csv(groundwaterdataset,sep=';',index_col=0) 
-    Dataset = Dataset[["mean"]].reset_index()
+    Dataset = Dataset[["mean","std"]].reset_index()
     Dataset["date"] = pd.to_datetime(Dataset["date"], errors="coerce")  
     Dataset = Dataset.dropna(subset=["date"]).reset_index(drop=True)   
     Dataset["date"] = Dataset["date"].dt.strftime('%Y-%m-%d')           
@@ -41,7 +42,7 @@ def read(groundwaterdataset,raindataset,label,delay=0):
 
     #Merging groundwater data and rain data by matching date
     result = pd.merge(merge,Dataset, on="date", how="inner")
-    result = result.dropna(subset=["RD","mean","delta"])
+    result = result.dropna(subset=["RD","mean","std","delta"])
     result.to_csv(f"Summary/{label}OverviewDataframe.csv",sep=";")
     return result
 
@@ -64,6 +65,8 @@ def compile(city):
 
     result = pd.concat(series_list, axis=1, join="outer")
     result["mean"] = result.mean(axis=1)
+    result["std"] =result.drop(["mean"],axis=1).std(axis=1).fillna(0)
+
     result.to_csv(f"{city}/{city}SummaryTable.csv",sep=";",index_label="date")
     return(result)
 
@@ -90,12 +93,33 @@ def scatter(City,Dataset,Regression=False):
     ax.set_title(f"{City} Rain Against Change in Groundwater")
     fig.savefig(f"Figures/{City}ScatterPlotRainfall.png")
 
-def plot(Dataset,y_name,label):
+def plot(Dataset,y_name,label,std=False):
     
     fig,ax =plt.subplots()
-    ax.plot(Dataset.index,Dataset[y_name])
+ 
+
+    ax.plot(pd.to_datetime(Dataset["date"]),Dataset[y_name])
    
     # Set tick frequency for the x-axis
+
+    fig.autofmt_xdate()
+
+    fig.savefig(f"Figures/{label}TimeSeriesGWChange.png")
+
+def plot2(Dataset,y_name,label,std=False):    
+    fig,ax =plt.subplots()
+    x = pd.to_datetime(Dataset["date"])
+    y = Dataset[y_name].to_numpy()
+    y_filtered  =gaussian_filter(y,sigma=2)
+    error = Dataset["std"].to_numpy()
+    ax.plot(x,y_filtered)
+   
+    # Set tick frequency for the x-axis
+    if std:
+
+        upper = gaussian_filter(y+error,sigma=1)
+        lower = gaussian_filter(y-error,sigma=1)
+        plt.fill_between(x, upper, lower, color='teal', alpha=0.2)
     fig.autofmt_xdate()
 
     fig.savefig(f"Figures/{label}TimeSeriesGWChange.png")

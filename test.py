@@ -1,7 +1,7 @@
 import GroundwaterToolset as gt
 import pandas as pd
 
-
+import matplotlib.pyplot as plt
 
 def read(groundwaterdataset,raindataset,label,delay=0):
 
@@ -34,6 +34,10 @@ def read(groundwaterdataset,raindataset,label,delay=0):
     result.to_csv(f"Summary/{label}OverviewDataframe.csv",sep=";")
     return result
 
-L_Rain = "Leeuwarden/Raindata/neerslaggeg_LEEUWARDEN_085.txt"
-L_Ground ="Leeuwarden/LeeuwardenSummaryTable.csv"
-read(L_Ground,L_Rain,"Ltest")
+#L_Rain = "Eindhoven/raindata/neerslaggeg_EINDHOVEN-VLIEGBASIS_919.txt"
+#L_Ground ="Eindhoven/EindhovenSummaryTable.csv"
+#f = gt.compile("Eindhoven")
+#f = gt.read(L_Ground,L_Rain,"TESTHOVEN")
+test = pd.read_csv("Summary/TESTHOVENOverviewDataframe.csv",sep=';')
+
+gt.plot2(test,"mean","TESTHOVEN",std=True)

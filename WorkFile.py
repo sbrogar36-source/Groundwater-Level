@@ -14,32 +14,36 @@ Amsterdam = "Amsterdam/AmsterdamSummaryTable.csv"
 Leeuwarden = "Leeuwarden/LeeuwardenSummaryTable.csv"
 EindhovenRain = "Eindhoven/raindata/neerslaggeg_EINDHOVEN_902.txt"
 AmsterdamRain = "Amsterdam/Raindata amsterdam/neerslaggeg_AMSTERDAM_441.txt"
-LeeuwardenRain = "Leeuwarden/Raindata/neerslaggeg_LEEUWARDEN_041.txt"
+LeeuwardenRain = "Leeuwarden/Raindata/neerslaggeg_LEEUWARDEN_085.txt"
 
 Recompile =False
-
+Resummarize = True
+Scatter = False
 
 Tags = ["Eindhoven","Amsterdam","Leeuwarden"]
 Cities = [Eindhoven,Amsterdam,Leeuwarden]
 Rain = [EindhovenRain,AmsterdamRain,LeeuwardenRain]
 MannKendallResult = pd.DataFrame(columns=["City","Trend","P-Value","Slope"])
-
+print("processing")
 if Recompile:
     for i in Tags:gt.compile(i)
+if Resummarize:
+    
+    for i in range(0,len(Cities)):
 
-for i in range(0,len(Cities)):
-
-    Combined = gt.read(Cities[i],Rain[i])
-    print(Combined.head())
+        Combined = gt.read(Cities[i],Rain[i],Tags[i])
     #trend,p,slope= gt.MannKendall(Combined)
     #MannKendallResult = MannKendallResult.append(pd.DataFrame([Tags[i],trend,p,slope]))
-    gt.scatter(Tags[i],Combined,Regression=True)
+if Scatter:
+    for i in range(0,len(Cities)):
+        Dataframe = pd.read_csv(f"Summary/{Cities[i]}OverviewDataframe.csv",sep=";")
+        gt.scatter(Tags[i],Dataframe,Regression=True)
 
-MannKendallResult.to_csv("MannKendallResultTable.csv",sep=";")
+#MannKendallResult.to_csv("MannKendallResultTable.csv",sep=";")
 
 
 
-
+print("done")
 
 """
 

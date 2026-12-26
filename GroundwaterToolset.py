@@ -15,16 +15,18 @@ import pymannkendall as mk
 
 
 
-def read(groundwaterdataset,raindataset,delay=0):
+def read(groundwaterdataset,raindataset,label,delay=0):
+
     rain = pd.read_csv(raindataset,header=17)
     rain["YYYYMMDD"] =  pd.to_datetime(rain["YYYYMMDD"].astype(str),format = "%Y%m%d").dt.strftime('%Y-%m-%d') 
-    print(rain.head())
+
     Dataset = pd.read_csv(groundwaterdataset,sep=';',index_col=0) 
     Dataset = Dataset[["mean"]].reset_index()
     Dataset["date"] = pd.to_datetime(Dataset["date"], errors="coerce")  
     Dataset = Dataset.dropna(subset=["date"]).reset_index(drop=True)   
     Dataset["date"] = Dataset["date"].dt.strftime('%Y-%m-%d')           
-    Dataset["delta"]= Dataset["mean"].diff(periods=1-delay)
+    Dataset["delta"]=round(Dataset["mean"].diff(periods=1-delay),3)
+
     start_date = Dataset['date'][0]
     end_date = Dataset['date'].iloc[-1]
 
@@ -40,6 +42,7 @@ def read(groundwaterdataset,raindataset,delay=0):
     #Merging groundwater data and rain data by matching date
     result = pd.merge(merge,Dataset, on="date", how="inner")
     result = result.dropna(subset=["RD","mean","delta"])
+    result.to_csv(f"Summary/{label}OverviewDataframe.csv",sep=";")
     return result
 
 def compile(city):
@@ -125,4 +128,3 @@ def MultipleAnalysis(Filtered_DF):#runs pymankendall for a subset of the Legend 
     return result
         
 
-read('Eindhoven/EindhovenSummaryTable.csv','Eindhoven/raindata/neerslaggeg_EINDHOVEN_902.txt')

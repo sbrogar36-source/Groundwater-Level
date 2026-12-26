@@ -1,5 +1,17 @@
 Groundwater-Level End Project Codespace.
 
+TO DO:
+
+- Format images nicely
+- Create good readable outputs for Statistical test results
+- Make p-values of regression into figures
+- add standard deviation & smoothening into time series plots
+- reduce stored data to save space (optional)
+- consider adding other variables (optional)
+ -interpret results
+
+
+
 Setup:
 
 1.Download VSCode

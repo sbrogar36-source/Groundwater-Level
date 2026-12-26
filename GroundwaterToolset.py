@@ -69,7 +69,9 @@ def compile(city):
 
 def scatter(City,Dataset,Regression=False):
     fig,ax = plt.subplots()
-    ax.scatter(Dataset["RD"].astype(float) / 10, Dataset["delta"]*1000)
+    x = Dataset["RD"].astype(float) / 10
+    y =Dataset["delta"]*1000
+    ax.scatter(x,y )
 
     if Regression:
         b, a,r,pval,stderr = linregress(Dataset["RD"].astype(float)/10, Dataset["delta"]*1000)
@@ -82,10 +84,10 @@ def scatter(City,Dataset,Regression=False):
         
         print("regression coefficient:",r**2, "  P-value:",pval)
         #print("regression coefficient rural:",r2**2, "  P-value rural :",pval2)
-        
+
     ax.set_xlabel("Rain [mm]")
     ax.set_ylabel("Change in groundwater level [mm]")
-
+    ax.set_title(f"{City} Rain Against Change in Groundwater")
     fig.savefig(f"Figures/{City}ScatterPlotRainfall.png")
 
 def plot(Dataset,y_name,label):

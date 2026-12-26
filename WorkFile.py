@@ -17,8 +17,8 @@ AmsterdamRain = "Amsterdam/Raindata amsterdam/neerslaggeg_AMSTERDAM_441.txt"
 LeeuwardenRain = "Leeuwarden/Raindata/neerslaggeg_LEEUWARDEN_085.txt"
 
 Recompile =False
-Resummarize = True
-Scatter = False
+Resummarize = False
+Scatter = True
 
 Tags = ["Eindhoven","Amsterdam","Leeuwarden"]
 Cities = [Eindhoven,Amsterdam,Leeuwarden]
@@ -36,7 +36,7 @@ if Resummarize:
     #MannKendallResult = MannKendallResult.append(pd.DataFrame([Tags[i],trend,p,slope]))
 if Scatter:
     for i in range(0,len(Cities)):
-        Dataframe = pd.read_csv(f"Summary/{Cities[i]}OverviewDataframe.csv",sep=";")
+        Dataframe = pd.read_csv(f"Summary/{Tags[i]}OverviewDataframe.csv",sep=";")
         gt.scatter(Tags[i],Dataframe,Regression=True)
 
 #MannKendallResult.to_csv("MannKendallResultTable.csv",sep=";")
